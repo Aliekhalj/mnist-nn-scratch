@@ -43,7 +43,7 @@ Z_1 = W_1X + b_1
 $$
 
 $$
-A_1 = \operatorname{ReLU}(Z_1)
+A_1 = \text{ReLU}(Z_1)
 $$
 
 The output layer computes:
@@ -53,7 +53,7 @@ Z_2 = W_2A_1 + b_2
 $$
 
 $$
-A_2 = \operatorname{Softmax}(Z_2)
+A_2 = \text{Softmax}(Z_2)
 $$
 
 The output is a probability distribution over the ten digit classes.
