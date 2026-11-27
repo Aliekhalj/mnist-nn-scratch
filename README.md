@@ -143,7 +143,6 @@ mnist-nn-scratch/
 │       ├── trainer.py
 │       ├── preprocessing.py
 │       └── gui.py
-├── tests/
 ├── legacy/
 │   └── original_notebook.ipynb
 ├── train.py
