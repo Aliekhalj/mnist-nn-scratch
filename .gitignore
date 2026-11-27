@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Virtual environments
+.venv/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+
+# Local data and trained models
+data/raw/*
+!data/raw/.gitkeep
+
+models/*
+!models/.gitkeep
+
+# Environment variables
+.env
