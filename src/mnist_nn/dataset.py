@@ -67,6 +67,21 @@ def load_mnist(data_dir: str | Path = "data/raw"):
 
     return train_images, train_labels, test_images, test_labels
 
+def prepare_data(images: np.ndarray, labels: np.ndarray):
+    """
+    Flatten images, normalize pixels, and return column-oriented data.
+    """
+
+    X = images.reshape(images.shape[0], -1).astype(np.float32)
+    X = X / 255.0
+
+    # Convert from (m, 784) to (784, m).
+    X = X.T
+
+    Y = labels.astype(np.int64)
+
+    return X, Y
+
 
 if __name__ == "__main__":
     X_train, Y_train, X_test, Y_test = load_mnist()

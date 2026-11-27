@@ -1,113 +1,257 @@
-# 🧠 Neural Network from Scratch
+# MNIST Neural Network From Scratch
 
-This project implements a **simple neural network from scratch in Python** (no TensorFlow/PyTorch) to classify handwritten digits from the MNIST dataset. It’s designed to help understand the inner workings of a neural network, including forward propagation, backpropagation, and gradient descent.
+A handwritten digit recognition system built from scratch using **NumPy**. This project implements and trains a fully connected neural network to classify handwritten digits from the MNIST dataset, then provides an interactive GUI for real-time predictions.
 
----
+The neural network's forward propagation, backpropagation, loss calculation, and parameter updates are implemented manually without using deep learning frameworks such as PyTorch or TensorFlow.
 
-## 📦 Project Overview
+## Demo
 
-The network architecture:
+![MNIST Digit Recognizer Demo](assets/mnist-demo.gif)
 
-- **Input layer:** 784 neurons (28x28 pixels flattened)  
-- **Hidden layer:** 10 neurons, ReLU activation  
-- **Output layer:** 10 neurons, Softmax activation  
+## Features
 
-### Key Components
+- Neural network implemented from scratch using NumPy.
+- Manual forward propagation and backpropagation.
+- ReLU activation and Softmax output.
+- Cross-entropy loss.
+- Mini-batch gradient descent.
+- Training, validation, and test evaluation.
+- Model weight saving and loading.
+- Handwritten digit preprocessing using Pillow.
+- Interactive Tkinter GUI with live predictions and class probabilities.
 
-1. **ReLU Activation**  
-   - `ReLU(x) = max(0, x)`  
-   - Used in the hidden layer to introduce non-linearity.
+## Network Architecture
 
-2. **Softmax Activation**  
-   - Converts raw scores into probabilities for each digit (0–9).  
-   - Each output sums to 1, representing a probability distribution.
+The model is a fully connected feedforward neural network with one hidden layer.
 
-3. **One-Hot Encoding**  
-   - Converts labels into a vector where the correct class is 1, the rest 0.  
-   - Example: label `3` → `[0,0,0,1,0,0,0,0,0,0]`.
-
-4. **Forward Propagation**  
-   - Computes outputs of each layer:  
-     ```text
-     Z1 = W1*X + b1
-     A1 = ReLU(Z1)
-     Z2 = W2*A1 + b2
-     A2 = Softmax(Z2)
-     ```
-   - Produces predictions and intermediate activations for backpropagation.
-
-5. **Backward Propagation**  
-   - Computes gradients to update weights and biases:  
-     ```text
-     dZ2 = A2 - Y_one_hot
-     dW2 = (1/m) * dZ2 * A1.T
-     db2 = (1/m) * sum(dZ2)
-     dZ1 = W2.T * dZ2 * ReLU_deriv(Z1)
-     dW1 = (1/m) * dZ1 * X.T
-     db1 = (1/m) * sum(dZ1)
-     ```
-
-6. **Parameter Update (Gradient Descent)**  
-   ```text
-   W = W - alpha * dW
-   b = b - alpha * db
-- `alpha` is the learning rate controlling step size.
-
----
-
-## 🏋️ Training
-
-Training is done using gradient descent:
-
-```python
-W1, b1, W2, b2 = gradient_descent(X_train, Y_train, alpha=0.10, iterations=500)
+```text
+Input Layer       Hidden Layer       Output Layer
+  784 neurons  →   128 neurons   →    10 neurons
+                    ReLU              Softmax
 ```
-- Prints accuracy every 10 iterations to monitor learning progress.  
-- Updates the weights and biases so the network can recognize digits better over time.
 
----
+- **Input layer:** 784 neurons, corresponding to the flattened 28 × 28 grayscale image.
+- **Hidden layer:** 128 neurons with ReLU activation.
+- **Output layer:** 10 neurons, representing digits 0 through 9, with Softmax activation.
 
-## 🔍 Evaluation
+### Forward Propagation
 
-### Development Set Accuracy
+The hidden layer computes:
 
-Checks how well the trained network generalizes to unseen data:
+$$
+Z_1 = W_1X + b_1
+$$
 
-```python
-dev_predictions = make_predictions(X_dev, W1, b1, W2, b2)
-get_accuracy(dev_predictions, Y_dev)
+$$
+A_1 = \operatorname{ReLU}(Z_1)
+$$
+
+The output layer computes:
+
+$$
+Z_2 = W_2A_1 + b_2
+$$
+
+$$
+A_2 = \operatorname{Softmax}(Z_2)
+$$
+
+The output is a probability distribution over the ten digit classes.
+
+### Training
+
+The network is trained using cross-entropy loss and manually implemented backpropagation.
+
+Parameters are updated using mini-batch gradient descent:
+
+$$
+W \leftarrow W - \alpha \frac{\partial L}{\partial W}
+$$
+
+where $\alpha$ is the learning rate and $L$ is the loss.
+
+## Dataset
+
+The project uses the [MNIST handwritten digit dataset](http://yann.lecun.com/exdb/mnist/).
+
+The dataset contains 70,000 grayscale images of handwritten digits, each with a resolution of 28 × 28 pixels.
+
+The data is divided into:
+
+| Split | Samples |
+|---|---:|
+| Training | 55,000 |
+| Validation | 5,000 |
+| Testing | 10,000 |
+
+Training and validation samples are obtained by randomly shuffling the original training set using a fixed random seed (`42`).
+
+The test set is kept separate and used only for final evaluation.
+
+### Data Preprocessing
+
+For the original MNIST dataset:
+
+1. Images are converted to `float32`.
+2. Pixel values are normalized to the range `[0, 1]`.
+3. Images are flattened into 784-dimensional vectors.
+4. Data is transposed into column-oriented batches for matrix operations.
+
+For images drawn in the GUI, an additional preprocessing pipeline is applied:
+
+1. Convert to grayscale.
+2. Detect and crop the digit's bounding box.
+3. Resize proportionally to fit within a 20 × 20 region.
+4. Center the digit on a 28 × 28 black canvas.
+5. Normalize pixel values and reshape into a 784 × 1 vector.
+
+## Results
+
+The model was trained for 10 epochs.
+
+| Hyperparameter | Value |
+|---|---:|
+| Learning rate | 0.1 |
+| Batch size | 64 |
+| Epochs | 10 |
+| Hidden layer size | 128 |
+| Optimizer | Mini-batch gradient descent |
+
+### Test Performance
+
+| Metric | Result |
+|---|---:|
+| Test Loss | 0.0865 |
+| Test Accuracy | 97.35% |
+
+The final evaluation was performed on the held-out 10,000-image test set.
+
+## Project Structure
+
+```text
+mnist-nn-scratch/
+├── assets/
+│   └── mnist-demo.gif
+├── data/
+│   └── raw/
+├── models/
+├── src/
+│   └── mnist_nn/
+│       ├── __init__.py
+│       ├── dataset.py
+│       ├── model.py
+│       ├── trainer.py
+│       ├── preprocessing.py
+│       └── gui.py
+├── tests/
+├── legacy/
+│   └── original_notebook.ipynb
+├── train.py
+├── pyproject.toml
+├── uv.lock
+└── README.md
 ```
-## 🔍 Visual Inspection
 
-You can visualize individual predictions:
+### Main Components
 
-```python
-test_prediction(index, W1, b1, W2, b2)
+- `model.py`: Neural network architecture, forward propagation, backpropagation, loss, and parameter updates.
+- `trainer.py`: Mini-batch training loop and evaluation.
+- `dataset.py`: MNIST IDX file loading and data preparation.
+- `preprocessing.py`: Image preprocessing for handwritten input.
+- `gui.py`: Interactive digit recognition interface.
+- `train.py`: Training pipeline, final evaluation, and model saving.
+
+## Installation
+
+### Requirements
+
+- Python 3.12+
+- [uv](https://docs.astral.sh/uv/)
+- Tkinter (usually included with Python; on Ubuntu, it may need to be installed separately).
+
+Clone the repository:
+
+```bash
+git clone https://github.com/Aliekhalj/mnist-nn-scratch.git
+cd mnist-nn-scratch
 ```
-- Shows the digit, predicted label, and true label.
+
+Install dependencies:
+
+```bash
+uv sync
+```
+
+On Ubuntu, if Tkinter is unavailable:
+
+```bash
+sudo apt install python3-tk
+```
+
+### Dataset Setup
+
+Download the four original MNIST IDX gzip files from the [official MNIST dataset page](http://yann.lecun.com/exdb/mnist/):
+
+- `train-images-idx3-ubyte.gz`
+- `train-labels-idx1-ubyte.gz`
+- `t10k-images-idx3-ubyte.gz`
+- `t10k-labels-idx1-ubyte.gz`
+
+Place all four files inside:
+
+```text
+data/raw/
+```
+
+The raw dataset is not included in the repository.
+
+## Usage
+
+### Train the Network
+
+From the repository root:
+
+```bash
+PYTHONPATH=src uv run python train.py
+```
+
+The training script loads the dataset, prepares the training and validation splits, trains the network, evaluates it on the test set, and saves the trained weights.
+
+The model is saved to:
+
+```text
+models/mnist_model.npz
+```
+
+### Launch the GUI
+
+After training:
+
+```bash
+PYTHONPATH=src uv run python -m mnist_nn.gui
+```
+
+Draw a digit using your mouse. The application displays the predicted digit, its confidence, and the probability distribution across all ten classes.
+
+## Technologies
+
+- **Python** — Main programming language.
+- **NumPy** — Neural network implementation and numerical computations.
+- **Pillow** — Image processing and preprocessing.
+- **Tkinter** — Graphical user interface.
+- **Matplotlib** — Data visualization.
+- **uv** — Python dependency and project management.
+
+## Limitations and Future Improvements
+
+Potential directions for extending this project:
+
+- Implement alternative optimization algorithms such as Adam.
+- Experiment with different network architectures and hyperparameters.
+- Compare the fully connected network against convolutional neural networks.
+- Improve input preprocessing and robustness to different handwriting styles.
+- Add more detailed training visualizations.
 
 ---
 
-## ⚙️ How to Run
-
-1. Clone the repository.  
-2. Ensure you have the required packages: `numpy`, `pandas`, `matplotlib`.  
-3. Place `MNIST.csv` in the project folder.  
-4. Run the notebook cells in order.  
-
----
-
-## 💡 Notes
-
-- The network is simple and educational — not optimized for speed or state-of-the-art accuracy.  
-- Normalizing pixel values (dividing by 255) is crucial for stable training.  
-- ReLU and Softmax were chosen for simplicity and interpretability.
-
----
-
-## 🤓 Fun Facts
-
-- All code is written from scratch — no high-level libraries were used.  
-- You can tweak `alpha` (learning rate) or the number of iterations to see how training changes.  
-- Watching the network learn is like watching a student slowly get be
-
+**Built as a learning project to understand the fundamentals of neural networks, gradient-based optimization, and handwritten digit classification from first principles.**

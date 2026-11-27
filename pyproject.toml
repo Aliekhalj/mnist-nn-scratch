@@ -1,16 +1,14 @@
 [project]
 name = "mnist-nn-scratch"
 version = "0.1.0"
-description = "Add your description here"
+description = "A handwritten digit recognizer built from scratch using NumPy."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "matplotlib>=3.11.2",
     "numpy>=2.5.5",
+    "pillow>=13.0.0",
 ]
-
-[project.scripts]
-mnist-nn-scratch = "mnist_nn_scratch:main"
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]
